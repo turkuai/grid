@@ -10,6 +10,11 @@ import type { DialogLabels } from './ServerGridEditDialog.js';
 import ServerGridEditDialog from './ServerGridEditDialog.js';
 import './styles/Admin.css';
 
+export type FormDataState = Record<string, unknown>;
+export type RowData = Record<string, unknown>;
+export type ColumnRenderers = Record<string, React.ComponentType<{ value: unknown; data: RowData }>>;
+export type Columns = Array<string | ColumnConfig>;
+
 export class ServerGridLabels {
   loading: string = 'Loading...';
   add: string = 'Add';
@@ -33,15 +38,15 @@ export class ServerGridLabels {
   }
 }
 
-type ColumnConfig = {
+export type ColumnConfig = {
   field: string;
   displayName?: string;
   valueGetter?: (row: RowData) => unknown;
 };
 
-type ServerGridProps = {
-  columns: Array<string | ColumnConfig>;
-  columnRenderers?: Record<string, React.ComponentType<{ value: unknown; data: RowData }>>;
+export type ServerGridProps = {
+  columns: Columns;
+  columnRenderers: ColumnRenderers | undefined;
   path: string;
   allowEditing: boolean;
   allowDelete: boolean;
@@ -50,7 +55,7 @@ type ServerGridProps = {
   formComponent?: React.ComponentType<FormComponentProps>;
   transformAddPayload?: (payload: Record<string, unknown>, context: { path: string }) => Record<string, unknown>;
   transformEditPayload?: (payload: Record<string, unknown>, context?: { path: string }) => Record<string, unknown>;
-  query?: string;
+  query: string | undefined;
   viewMode?: 'grid' | 'list';
   renderItem?: React.ComponentType<{ data: RowData }>;
   loadPage?: (page: number) => Promise<RowData[]>;
@@ -60,13 +65,10 @@ type ServerGridProps = {
   labels: ServerGridLabels;
 };
 
-type FormComponentProps = {
+export type FormComponentProps = {
   data: FormDataState;
   setData: Dispatch<SetStateAction<FormDataState>>;
 };
-
-type FormDataState = Record<string, unknown>;
-type RowData = Record<string, unknown>;
 
 export default function ServerGrid({
   columns,

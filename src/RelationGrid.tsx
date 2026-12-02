@@ -1,15 +1,12 @@
-import React, { useState } from 'react';
-import { ServerGrid as ServerGridBase } from 'tai-grid';
-import 'tai-grid/style.css';
+import { useState } from 'react';
 import PlusButton from './PlusButton';
 import type { RelationDialogProps } from './RelationDialog';
 import RelationDialog from './RelationDialog';
-
-const ServerGrid = ServerGridBase as React.ComponentType<any>;
+import ServerGrid, { ColumnRenderers, Columns } from './ServerGrid';
 
 type RelationGridProps = {
-  columns: any[];
-  columnRenderers?: Record<string, React.ComponentType<{ value: unknown; data: unknown }>>;
+  columns: Columns;
+  columnRenderers: ColumnRenderers | undefined;
   path: string;
   addTitle: string;
   dialogConfig: Omit<RelationDialogProps, 'getApiBase' | 'onClose'>;
