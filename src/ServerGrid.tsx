@@ -294,7 +294,9 @@ export default function ServerGrid({
             setDeleteTarget(null);
           }}
           onConfirm={async () => {
-            if (isDeleting || !deleteTarget) return;
+            if (isDeleting || !deleteTarget) {
+              return;
+            }
 
             setIsDeleting(true);
 

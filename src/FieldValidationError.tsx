@@ -1,4 +1,4 @@
-type FieldValidationErrorProps = {
+export type FieldValidationErrorProps = {
   errors?: Record<string, string[]>;
   field: string;
 };
