@@ -15,17 +15,23 @@ export default function DataSetView({ render: Render, loadPage }: DataSetViewPro
 
   useEffect(() => {
     loadPage(realPage).then((pageItems) => {
-      var obj: { [k: string]: any } = {};
-      obj[realPage] = pageItems;
       if (pageItems.length > 0) {
+        var obj: { [k: string]: any } = {};
+        obj[realPage] = pageItems;
+        const pagesKeys = Object.keys(pageData);
+
         if (Object.keys(pageData).length > 0) {
-          setRealPage(Number(Object.keys(pageData)[Object.keys(pageData).length - 1]) + 2);
-        } else setRealPage(page == 1 ? 2 : (prev) => prev + 1);
-        if (Object.keys(pageData).length > maxPagesLoaded) {
+          setRealPage(Number(pagesKeys[pagesKeys.length - 1]) + 2);
+        } else {
+          setRealPage(page == 1 ? 2 : (prev) => prev + 1);
+        }
+
+        if (pagesKeys.length > maxPagesLoaded) {
           var temp = Object.entries(pageData).map((e) => ({ [e[0]]: e[1] }));
-          if (realPage > Number(Object.keys(pageData)[Object.keys(pageData).length - 1])) {
+
+          if (realPage > Number(pagesKeys[pagesKeys.length - 1])) {
             temp = temp
-              .slice(Object.keys(pageData).length - maxPagesLoaded)
+              .slice(pagesKeys.length - maxPagesLoaded)
               .concat(obj)
               .sort((a, b) => Number(Object.keys(a)[0]) - Number(Object.keys(b)[0]));
             eleRef.current.scrollTop =
@@ -35,10 +41,13 @@ export default function DataSetView({ render: Render, loadPage }: DataSetViewPro
             temp.splice(maxPagesLoaded);
             temp = temp.concat(obj).sort((a, b) => Number(Object.keys(a)[0]) - Number(Object.keys(b)[0]));
             eleRef.current.scrollTop = (eleRef.current.scrollHeight / maxPagesLoaded) * (1 - 1 / (maxPagesLoaded + 1));
-            setRealPage(Number(Object.keys(pageData)[Object.keys(pageData).length - 1]));
+            setRealPage(Number(pagesKeys[pagesKeys.length - 1]));
           }
+
           setPageData(temp.reduce((prev, curr) => ({ ...prev, ...curr }), {}));
-        } else setPageData(page == 1 ? obj : (prev) => ({ ...prev, ...obj }));
+        } else {
+          setPageData(page == 1 ? obj : (prev) => ({ ...prev, ...obj }));
+        }
       }
     });
   }, [page, loadPage]);
@@ -61,7 +70,7 @@ export default function DataSetView({ render: Render, loadPage }: DataSetViewPro
     <div ref={eleRef} style={{ height: '100%', overflowY: 'auto' }} onScroll={handleScroll}>
       <div>
         {Object.values(pageData)
-          .flat(1)
+          .flat()
           .map((item, index) => (
             <Render key={index} data={item} />
           ))}
