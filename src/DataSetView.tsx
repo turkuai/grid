@@ -6,6 +6,11 @@ type DataSetViewProps = {
   loadPage: (page: number) => Promise<RowData[]>;
 };
 
+function addListTogetherAndSort(obj1: any, obj2: any) {
+  obj1 = obj1.concat(obj2).sort((a: any, b: any) => Number(Object.keys(a)[0]) - Number(Object.keys(b)[0]));
+  return obj1;
+}
+
 export default function DataSetView({ render: Render, loadPage }: DataSetViewProps): React.JSX.Element {
   const [page, setPage] = useState<number>(1);
   const [realPage, setRealPage] = useState<number>(1);
@@ -19,7 +24,6 @@ export default function DataSetView({ render: Render, loadPage }: DataSetViewPro
         var obj: { [k: string]: any } = {};
         obj[realPage] = pageItems;
         const pagesKeys = Object.keys(pageData);
-
         if (Object.keys(pageData).length > 0) {
           setRealPage(Number(pagesKeys[pagesKeys.length - 1]) + 2);
         } else {
@@ -28,18 +32,16 @@ export default function DataSetView({ render: Render, loadPage }: DataSetViewPro
 
         if (pagesKeys.length > maxPagesLoaded) {
           var temp = Object.entries(pageData).map((e) => ({ [e[0]]: e[1] }));
-
           if (realPage > Number(pagesKeys[pagesKeys.length - 1])) {
-            temp = temp
-              .slice(pagesKeys.length - maxPagesLoaded)
-              .concat(obj)
-              .sort((a, b) => Number(Object.keys(a)[0]) - Number(Object.keys(b)[0]));
+            temp = temp.slice(pagesKeys.length - maxPagesLoaded);
+            temp = addListTogetherAndSort(temp, obj);
+
             eleRef.current.scrollTop =
               eleRef.current.scrollTop -
               (eleRef.current.scrollTop / maxPagesLoaded) * (1 - eleRef.current.offsetHeight / eleRef.current.scrollHeight);
           } else {
             temp.splice(maxPagesLoaded);
-            temp = temp.concat(obj).sort((a, b) => Number(Object.keys(a)[0]) - Number(Object.keys(b)[0]));
+            temp = addListTogetherAndSort(temp, obj);
             eleRef.current.scrollTop = (eleRef.current.scrollHeight / maxPagesLoaded) * (1 - 1 / (maxPagesLoaded + 1));
             setRealPage(Number(pagesKeys[pagesKeys.length - 1]));
           }
